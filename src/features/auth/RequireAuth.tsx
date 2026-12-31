@@ -1,0 +1,14 @@
+import { Navigate, Outlet, useLocation } from 'react-router'
+import { ROUTES } from '@/constants'
+import { useAuthStore } from '@/stores/authStore'
+
+export function RequireAuth() {
+  const session = useAuthStore((state) => state.session)
+  const location = useLocation()
+
+  if (!session) {
+    return <Navigate to={ROUTES.login} replace state={{ from: location.pathname }} />
+  }
+
+  return <Outlet />
+}
