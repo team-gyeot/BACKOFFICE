@@ -1,20 +1,37 @@
-import type { InputHTMLAttributes } from 'react'
-import { fieldStyle, inputStyle, labelStyle, wrapStyle } from './TextField.css.ts'
+import { useId, type InputHTMLAttributes } from 'react'
+import { errorStyle, fieldStyle, inputStyle, labelStyle, wrapStyle } from './TextField.css.ts'
 import { cn } from '@/utils/cn'
 
 export type TextFieldProps = InputHTMLAttributes<HTMLInputElement> & {
   label: string
+  error?: string
 }
 
-export function TextField({ label, id, className, ...props }: TextFieldProps) {
-  const inputId = id ?? props.name
+export function TextField({ label, id, className, error, ...props }: TextFieldProps) {
+  const errorId = useId()
+  const inputId = id ?? props.name ?? errorId + '-input'
 
   return (
-    <label className={wrapStyle} htmlFor={inputId}>
-      <span className={labelStyle}>{label}</span>
+    <div className={wrapStyle}>
+      <label className={labelStyle} htmlFor={inputId}>
+        {label}
+      </label>
       <span className={fieldStyle}>
-        <input id={inputId} className={cn(inputStyle, className)} {...props} />
+        <input
+          id={inputId}
+          className={cn(inputStyle, className)}
+          {...props}
+          aria-invalid={error ? true : props['aria-invalid']}
+          aria-describedby={
+            error ? cn(props['aria-describedby'], errorId) : props['aria-describedby']
+          }
+        />
       </span>
-    </label>
+      {error && (
+        <span id={errorId} className={errorStyle}>
+          {error}
+        </span>
+      )}
+    </div>
   )
 }

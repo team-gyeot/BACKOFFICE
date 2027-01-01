@@ -23,6 +23,20 @@ export const fieldStyle = style({
   border: `1px solid ${colors.brand.line}`,
   borderRadius: vars.radius.md,
   backgroundColor: colors.brand.card,
+  selectors: {
+    '&:focus-within': {
+      outline: `2px solid ${colors.brand.accent}`,
+      outlineOffset: '2px',
+    },
+    '&:has(input[aria-invalid="true"])': {
+      borderColor: colors.error[300],
+    },
+  },
+})
+
+export const errorStyle = style({
+  color: colors.error[300],
+  fontSize: vars.fontSize.xs,
 })
 
 export const inputStyle = style({
