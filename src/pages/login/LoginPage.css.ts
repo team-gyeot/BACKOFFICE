@@ -85,6 +85,8 @@ export const brandFootStyle = style({
 
 export const panelStyle = style({
   display: 'flex',
+  flexDirection: 'column',
+  gap: vars.space[3],
   alignItems: 'center',
   justifyContent: 'center',
   padding: `${vars.space[10]} ${vars.space[6]}`,

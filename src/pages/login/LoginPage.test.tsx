@@ -6,10 +6,12 @@ import { RedirectIfAuthenticated } from '@/features/auth/RedirectIfAuthenticated
 import { RequireAuth } from '@/features/auth/RequireAuth'
 import { AdminLayout } from '@/components/layout/AdminLayout/AdminLayout'
 import { AssignmentsPage } from '@/pages/assignments/AssignmentsPage'
+import { SummaryPage } from '@/pages/summary/SummaryPage'
 import { YouthPage } from '@/pages/youth/YouthPage'
 import { LoginPage } from '@/pages/login/LoginPage'
 import { LoginForm } from './LoginForm'
 import { authStore } from '@/stores/authStore'
+import { useYouthStore } from '@/stores/youthStore'
 
 function renderApp(route = '/login') {
   const router = createMemoryRouter(
@@ -28,6 +30,7 @@ function renderApp(route = '/login') {
             children: [
               { path: 'assignments', Component: AssignmentsPage },
               { path: 'youth', Component: YouthPage },
+              { path: 'summary', Component: SummaryPage },
             ],
           },
         ],
@@ -109,16 +112,45 @@ describe('LoginPage', () => {
       expect(authStore.getState().session).toBeNull()
       expect(localStorage.length).toBe(0)
       expect(sessionStorage.length).toBe(0)
+      expect(screen.queryByRole('link', { name: '수업 전 요약' })).not.toBeInTheDocument()
       await user.click(screen.getByRole('link', { name: '담당 청년' }))
-      expect(await screen.findByRole('heading', { name: '재정메이트 로그인' })).toBeInTheDocument()
-      expect(authStore.getState().isPreview).toBe(false)
+      expect(await screen.findByRole('heading', { name: '담당 청년' })).toBeInTheDocument()
+      expect(router.state.location.pathname).toBe('/youth')
+      expect(authStore.getState().isPreview).toBe(true)
+      await user.click(screen.getByRole('link', { name: '과제 내기' }))
+      expect(await screen.findByRole('link', { name: /추가하기/ })).toBeInTheDocument()
+      await user.click(screen.getByRole('link', { name: /추가하기/ }))
+      expect(await screen.findByRole('heading', { name: '담당 청년' })).toBeInTheDocument()
+      expect(authStore.getState().session).toBeNull()
+      expect(localStorage.length).toBe(0)
+      expect(sessionStorage.length).toBe(0)
     },
   )
 
-  it('미리보기 상태 없이 과제 내기에 직접 접근하면 로그인으로 돌아간다', async () => {
-    renderApp('/assignments')
+  it('미리보기 중에도 구현 전인 요약 화면에 직접 접근하면 로그인을 요구한다', async () => {
+    authStore.getState().startPreview()
+    renderApp('/summary')
     expect(await screen.findByRole('heading', { name: '재정메이트 로그인' })).toBeInTheDocument()
+    expect(authStore.getState().isPreview).toBe(false)
   })
+
+  it('새 미리보기는 이전 명단 변경을 초기화한다', async () => {
+    const user = userEvent.setup()
+    useYouthStore.getState().stop('sky')
+    renderApp('/login?preview=1')
+    await fillForm(user)
+    await user.click(screen.getByRole('button', { name: '로그인' }))
+    expect(await screen.findByText('4명 참여 중')).toBeInTheDocument()
+    expect(screen.queryByText('참여 중지')).not.toBeInTheDocument()
+  })
+
+  it.each(['/assignments', '/youth'])(
+    '미리보기 없이 %s에 직접 접근하면 로그인으로 돌아간다',
+    async (path) => {
+      renderApp(path)
+      expect(await screen.findByRole('heading', { name: '재정메이트 로그인' })).toBeInTheDocument()
+    },
+  )
 
   it('계정 오류를 표시하고 처리 중에는 중복 제출을 막는다', async () => {
     const user = userEvent.setup()

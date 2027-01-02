@@ -84,9 +84,10 @@ export const inviteBoxStyle = style({
   display: 'flex',
   alignItems: 'center',
   justifyContent: 'space-between',
-  height: '42px',
+  gap: vars.space[1],
+  minHeight: '42px',
   marginTop: '11px',
-  padding: '0 15px',
+  padding: `0 ${vars.space[3]}`,
   border: `1px solid ${colors.brand.line}`,
   borderRadius: vars.radius.md,
   fontSize: '13px',
@@ -95,6 +96,8 @@ export const inviteBoxStyle = style({
 })
 
 export const inviteLinkStyle = style({
+  flexShrink: 0,
+  whiteSpace: 'nowrap',
   fontWeight: vars.fontWeight.bold,
   color: colors.brand.accent,
 })
@@ -120,50 +123,13 @@ export const listMetaStyle = style({
 })
 
 export const memberItemStyle = style({
-  display: 'grid',
-  gridTemplateColumns: '30px 1fr 6px auto',
+  display: 'flex',
+  justifyContent: 'space-between',
   alignItems: 'center',
-  columnGap: '10px',
+  gap: vars.space[2],
+  paddingBlock: vars.space[1],
   minHeight: '49px',
   borderTop: `1px solid ${colors.brand.canvas}`,
-})
-
-export const avatarStyle = style({
-  display: 'inline-flex',
-  alignItems: 'center',
-  justifyContent: 'center',
-  width: '30px',
-  height: '30px',
-  borderRadius: vars.radius.buttonLg,
-  backgroundColor: colors.brand.infoBg,
-  color: '#0F4A34',
-  fontSize: '13px',
-  fontWeight: vars.fontWeight.bold,
-})
-
-export const memberNameStyle = style({
-  fontSize: vars.fontSize.sm,
-  fontWeight: vars.fontWeight.bold,
-  lineHeight: '21px',
-})
-
-export const statusDotStyle = style({
-  width: '6px',
-  height: '6px',
-})
-
-export const memberStatusStyle = style({
-  fontSize: '12.5px',
-  fontWeight: vars.fontWeight.bold,
-  lineHeight: '18px',
-  color: colors.brand.accent,
-})
-
-export const memberStatusPendingStyle = style({
-  fontSize: '12.5px',
-  fontWeight: vars.fontWeight.medium,
-  lineHeight: '18px',
-  color: '#8A958E',
 })
 
 export const sectionTitleStyle = style({
@@ -241,8 +207,8 @@ export const messageBoxStyle = style({
 
 export const actionRowStyle = style({
   display: 'grid',
-  gridTemplateColumns: '230px 230px 1fr',
-  gap: '14px',
+  gridTemplateColumns: 'minmax(0, 230px) minmax(0, 230px) minmax(140px, 1fr)',
+  gap: vars.space[3],
   alignItems: 'end',
   '@media': {
     '(max-width: 1100px)': {
