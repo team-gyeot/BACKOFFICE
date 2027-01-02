@@ -74,6 +74,7 @@ export const colors = createGlobalTheme(':root', {
   },
   /** 첫살림 공용 컴포넌트 토큰 */
   brand: {
+    caution: '#9C6208',
     accent: '#17694A',
     accentInk: '#FFFFFF',
     infoBg: '#E3ECE6',

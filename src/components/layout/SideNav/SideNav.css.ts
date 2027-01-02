@@ -63,11 +63,19 @@ export const iconStyle = style({
   flexShrink: 0,
 })
 
+export const previewStyle = style({
+  marginTop: 'auto',
+  padding: vars.space[4],
+  color: colors.brand.muted,
+  fontSize: vars.fontSize.xs,
+})
+
 export const profileStyle = style({
   display: 'flex',
   alignItems: 'center',
   gap: '10px',
   marginTop: 'auto',
+  selectors: { [`${previewStyle} + &`]: { marginTop: 0 } },
   minHeight: '53px',
   padding: '12px 22px',
   borderTop: `1px solid ${colors.brand.canvas}`,

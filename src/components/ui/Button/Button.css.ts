@@ -37,6 +37,10 @@ export const buttonRecipe = recipe({
         borderColor: colors.brand.line,
         color: colors.brand.ink,
       },
+      caution: {
+        backgroundColor: colors.brand.caution,
+        color: colors.brand.accentInk,
+      },
     },
     size: {
       lg: {

@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router'
-import dotActive from '@/assets/icons/dot-active.svg'
-import dotPending from '@/assets/icons/dot-pending.svg'
+import { YouthIdentity, YouthStatus } from '@/features/youth/YouthIdentity'
+import { useYouthStore } from '@/stores/youthStore'
 import pencilIcon from '@/assets/icons/pencil.svg'
 import searchIcon from '@/assets/icons/search.svg'
 import sendIcon from '@/assets/icons/send.svg'
@@ -18,7 +18,6 @@ import {
   assignmentIconStyle,
   assignmentListStyle,
   assignmentTitleStyle,
-  avatarStyle,
   cardStyle,
   cardTitleStyle,
   fieldLabelStyle,
@@ -34,27 +33,15 @@ import {
   listHeaderStyle,
   listMetaStyle,
   memberItemStyle,
-  memberNameStyle,
-  memberStatusPendingStyle,
-  memberStatusStyle,
   messageBoxStyle,
   pageStyle,
   rightColumnStyle,
   sectionTitleStyle,
   selectStyle,
-  statusDotStyle,
   subtitleStyle,
   titleStyle,
 } from './AssignmentsPage.css.ts'
 import { cn } from '@/utils/cn'
-
-const MEMBERS = [
-  { name: '하늘', initial: '하', status: '참여 중' },
-  { name: '바다', initial: '바', status: '참여 중' },
-  { name: '나무', initial: '나', status: '참여 중' },
-  { name: '구름', initial: '구', status: '참여 중' },
-  { name: '별', initial: '별', status: '초대 대기' },
-] as const
 
 const ASSIGNMENTS = [
   {
@@ -78,6 +65,8 @@ const ASSIGNMENTS = [
 ] as const
 
 export function AssignmentsPage() {
+  const members = useYouthStore((state) => state.members)
+  const activeCount = members.filter((member) => member.status === '참여 중').length
   const [selected, setSelected] = useState<string[]>(['record'])
   const [message, setMessage] = useState(
     '이번 달은 가볍게 금액만 적어 봐요. 다음 수업에서 같이 볼게요.',
@@ -94,7 +83,7 @@ export function AssignmentsPage() {
       <header className={headerStyle}>
         <div className={headerRowStyle}>
           <h1 className={titleStyle}>과제 내기</h1>
-          <p className={headerMetaStyle}>시범 운영 · 담당 청년 5명</p>
+          <p className={headerMetaStyle}>시범 운영 · 담당 청년 {members.length}명</p>
         </div>
         <p className={subtitleStyle}>이번 수업에서 청년에게 낼 과제를 골라 보내요</p>
       </header>
@@ -113,29 +102,23 @@ export function AssignmentsPage() {
           <article className={cardStyle}>
             <div className={listHeaderStyle}>
               <h2 className={cardTitleStyle}>청년</h2>
-              <p className={listMetaStyle}>4명 참여 중</p>
+              <p className={listMetaStyle}>{activeCount}명 참여 중</p>
             </div>
-            <ul>
-              {MEMBERS.map((member) => {
-                const pending = member.status === '초대 대기'
-                return (
-                  <li key={member.name} className={memberItemStyle}>
-                    <span className={avatarStyle}>{member.initial}</span>
-                    <span className={memberNameStyle}>{member.name}</span>
-                    <img
-                      src={pending ? dotPending : dotActive}
-                      alt=""
-                      width={6}
-                      height={6}
-                      className={statusDotStyle}
-                    />
-                    <span className={pending ? memberStatusPendingStyle : memberStatusStyle}>
-                      {member.status}
-                    </span>
+            {members.length === 0 ? (
+              <p>
+                아직 초대한 청년이 없어요. <Link to={ROUTES.youth}>담당 청년</Link>
+              </p>
+            ) : (
+              <ul>
+                {members.map((member) => (
+                  <li key={member.id} className={memberItemStyle}>
+                    <YouthIdentity member={member} />
+                    <YouthStatus status={member.status} />
                   </li>
-                )
-              })}
-            </ul>
+                ))}
+              </ul>
+            )}
+            {members.length > 0 && activeCount === 0 && <p>아직 참여한 청년이 없어요</p>}
           </article>
         </div>
 
@@ -184,7 +167,7 @@ export function AssignmentsPage() {
               <label>
                 <span className={fieldLabelStyle}>받는 청년</span>
                 <select className={selectStyle} defaultValue="all" aria-label="받는 청년">
-                  <option value="all">전체 (5명)</option>
+                  <option value="all">전체 ({activeCount}명)</option>
                 </select>
               </label>
               <label>
@@ -193,7 +176,7 @@ export function AssignmentsPage() {
                   <option value="month">한 달 (4주)</option>
                 </select>
               </label>
-              <Button variant="primary" size="md">
+              <Button variant="primary" size="md" disabled={activeCount === 0}>
                 <img src={sendIcon} alt="" width={17} height={17} />
                 과제 내기
               </Button>

@@ -6,7 +6,7 @@ import summaryActiveIcon from '@/assets/nav/summary-active.svg'
 import summaryMutedIcon from '@/assets/nav/summary.svg'
 import youthActiveIcon from '@/assets/nav/youth-active.svg'
 import youthMutedIcon from '@/assets/nav/youth.svg'
-import { APP_NAME, ROUTES } from '@/constants'
+import { APP_NAME, ROUTES, previewRoutes } from '@/constants'
 import { useAuthStore } from '@/stores/authStore'
 import {
   avatarStyle,
@@ -21,6 +21,7 @@ import {
   profileNameStyle,
   profileStyle,
   profileTextStyle,
+  previewStyle,
   sidebarStyle,
 } from './SideNav.css.ts'
 import { cn } from '@/utils/cn'
@@ -48,6 +49,7 @@ const NAV_ITEMS = [
 
 export function SideNav() {
   const session = useAuthStore((state) => state.session)
+  const isPreview = useAuthStore((state) => state.isPreview)
   const name = session?.name ?? '김OO'
   const role = session?.role ?? '재정메이트'
   const initial = name.slice(0, 1)
@@ -59,27 +61,37 @@ export function SideNav() {
         <p className={brandNameStyle}>{APP_NAME}</p>
       </div>
       <nav className={navStyle} aria-label="백오피스 메뉴">
-        {NAV_ITEMS.map((item) => (
-          <NavLink
-            key={item.to}
-            to={item.to}
-            className={({ isActive }) => cn(itemStyle, isActive && itemActiveStyle)}
-          >
-            {({ isActive }) => (
-              <>
-                <img
-                  src={isActive ? item.activeIcon : item.mutedIcon}
-                  alt=""
-                  width={19}
-                  height={19}
-                  className={iconStyle}
-                />
-                {item.label}
-              </>
-            )}
-          </NavLink>
-        ))}
+        {NAV_ITEMS.map((item) =>
+          isPreview && !previewRoutes.includes(item.to) ? (
+            <span key={item.to} className={itemStyle} aria-disabled="true">
+              <img src={item.mutedIcon} alt="" width={19} height={19} className={iconStyle} />
+              {item.label}
+            </span>
+          ) : (
+            <NavLink
+              key={item.to}
+              to={item.to}
+              className={({ isActive }) => cn(itemStyle, isActive && itemActiveStyle)}
+            >
+              {({ isActive }) => (
+                <>
+                  <img
+                    src={isActive ? item.activeIcon : item.mutedIcon}
+                    alt=""
+                    width={19}
+                    height={19}
+                    className={iconStyle}
+                  />
+                  {item.label}
+                </>
+              )}
+            </NavLink>
+          ),
+        )}
       </nav>
+      {isPreview && (
+        <p className={previewStyle}>개발용 미리보기 · 새로고침하면 변경 내용이 사라져요.</p>
+      )}
       <div className={profileStyle}>
         <span className={avatarStyle} aria-hidden="true">
           {initial}

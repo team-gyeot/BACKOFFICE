@@ -6,3 +6,5 @@ export const ROUTES = {
   summary: '/summary',
   youth: '/youth',
 } as const
+
+export const previewRoutes: readonly string[] = [ROUTES.assignments, ROUTES.youth]

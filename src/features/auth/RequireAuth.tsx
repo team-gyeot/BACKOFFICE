@@ -1,5 +1,5 @@
 import { Navigate, Outlet, useLocation } from 'react-router'
-import { ROUTES } from '@/constants'
+import { ROUTES, previewRoutes } from '@/constants'
 import { useAuthStore } from '@/stores/authStore'
 
 export function RequireAuth() {
@@ -7,7 +7,7 @@ export function RequireAuth() {
   const isPreview = useAuthStore((state) => state.isPreview)
   const location = useLocation()
 
-  const canPreview = import.meta.env.DEV && isPreview && location.pathname === ROUTES.assignments
+  const canPreview = import.meta.env.DEV && isPreview && previewRoutes.includes(location.pathname)
   if (!session && !canPreview) {
     return <Navigate to={ROUTES.login} replace state={{ from: location.pathname }} />
   }

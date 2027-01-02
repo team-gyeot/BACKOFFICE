@@ -3,6 +3,7 @@ import { useNavigate, useSearchParams } from 'react-router'
 import gyeoti from '@/assets/brand/gyeoti.png'
 import { APP_NAME, ROUTES } from '@/constants'
 import { authStore } from '@/stores/authStore'
+import { useYouthStore } from '@/stores/youthStore'
 import { LoginForm } from './LoginForm'
 import {
   brandCopyStyle,
@@ -26,6 +27,7 @@ export function LoginPage() {
   }, [])
 
   function openPreview() {
+    useYouthStore.getState().reset()
     authStore.getState().startPreview()
     navigate(ROUTES.assignments, { replace: true })
   }
@@ -47,6 +49,7 @@ export function LoginPage() {
       </section>
       <section className={panelStyle}>
         <LoginForm onValidSubmit={isPreview ? openPreview : undefined} />
+        {isPreview && <p>개발용 미리보기 · 입력 형식만 확인하며 실제 인증은 진행하지 않아요.</p>}
       </section>
     </div>
   )
